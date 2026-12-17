@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Itachi is Live — Admin Panel</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:#0d0d12;color:#f5f5f7}
+header{background:linear-gradient(120deg,#1a0505,#3d0a0a,#111);padding:22px;text-align:center;border-bottom:3px solid #e53935}
+h1{margin:0;font-size:30px}h1 span{color:#ff5252}.sub{opacity:.75;margin-top:4px}
+.wrap{max-width:1000px;margin:auto;padding:16px}
+.card{background:#191922;border:1px solid #2b2b38;border-radius:16px;padding:18px;margin:14px 0;animation:fade .5s ease}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat{background:#221016;border:1px solid #e5393555;border-radius:14px;padding:16px;text-align:center}
+.stat b{font-size:30px;color:#ff5252;display:block}
+input,select,textarea{width:100%;padding:11px;margin:6px 0 12px;border-radius:10px;border:1px solid #3a3a4a;background:#101018;color:#fff;font-size:15px}
+label{font-size:13px;opacity:.8}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}@media(max-width:640px){.grid{grid-template-columns:1fr}}
+button{background:#e53935;color:#fff;border:0;padding:12px 20px;border-radius:11px;font-size:15px;font-weight:700;cursor:pointer;transition:.2s}
+button:hover{transform:translateY(-2px);background:#ff3d3d}button.ghost{background:#2b2b38}button.small{padding:7px 12px;font-size:13px}
+.t{display:flex;gap:14px;align-items:center;background:#101018;border:1px solid #2b2b38;border-radius:14px;padding:14px;margin:10px 0;animation:fade .4s ease}
+.t .em{font-size:36px}.t .grow{flex:1}.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:800}
+.live{background:#e53935;animation:pulse 1s infinite}.upcoming{background:#1565c0}.completed{background:#555}
+@keyframes pulse{50%{opacity:.45}}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#2e7d32;padding:13px 22px;border-radius:12px;display:none;font-weight:700;z-index:9}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #2b2b38;text-align:left;font-size:14px}
+.hidden{display:none}.live-dot{color:#69f0ae}
+</style></head><body>
+<header><h1>🔥 ITACHI <span>IS LIVE</span></h1><div class="sub">Admin Panel — Owner: Durgesh Choudhary 👑 &nbsp;•&nbsp; <span class="live-dot" id="conn">● Live sync on</span></div></header>
+<div class="wrap">
+
+<div class="card" id="loginCard">
+  <h2>👑 Boss, login karo</h2>
+  <label>Admin password</label>
+  <input type="password" id="pw" placeholder="Password daalo" onkeydown="if(event.key==='Enter')login()">
+  <button onclick="login()">Login karo →</button>
+  <p style="opacity:.65;font-size:13px">Default password README me hai. Server par ADMIN_PASSWORD badal kar apna password rakho.</p>
+</div>
+
+<div id="panel" class="hidden">
+  <div class="stats">
+    <div class="stat"><b id="sTotal">0</b>Tournaments</div>
+    <div class="stat"><b id="sLive">0</b>Live now 🔴</div>
+    <div class="stat"><b id="sPlayers">0</b>Players joined</div>
+    <div class="stat"><b id="sUpcoming">0</b>Upcoming</div>
+  </div>
+
+  <div class="card">
+    <h2 id="formTitle">🏆 Naya Tournament banao</h2>
+    <input type="hidden" id="fId">
+    <div class="grid">
+      <div><label>Title *</label><input id="fTitle" placeholder="BGMI Solo Showdown"></div>
+      <div><label>Category</label><select id="fCategory"><option>Gaming</option><option>Sports</option><option>Quiz</option><option>General</option></select></div>
+      <div><label>Game (nayi game bhi likh sakte ho)</label><input id="fGame" list="games" placeholder="BGMI / Free Fire"><datalist id="games"><option>BGMI</option><option>Free Fire</option></datalist></div>
+      <div><label>Map</label><input id="fMap" list="maps" placeholder="Erangel / Bermuda"><datalist id="maps"><option>Erangel</option><option>Livik</option><option>Miramar</option><option>Sanhok</option><option>Bermuda</option><option>Purgatory</option><option>Kalahari</option><option>Alpine</option></datalist></div>
+      <div><label>Mode</label><select id="fMode"><option>Solo</option><option>Duo</option><option>Squad</option></select></div>
+      <div><label>Per-kill prize</label><input id="fPerKill" placeholder="₹10/kill"></div>
+      <div><label>🔐 Room ID (sirf joined players ko dikhega)</label><input id="fRoomId" placeholder="Match se pehle daalo"></div>
+      <div><label>🔐 Room Password</label><input id="fRoomPassword" placeholder="Room password"></div>
+      <div><label>Date &amp; Time</label><input type="datetime-local" id="fDate"></div>
+      <div><label>Prize</label><input id="fPrize" placeholder="₹5,000"></div>
+      <div><label>Entry fee</label><input id="fFee" placeholder="Free / ₹20"></div>
+      <div><label>Slots (total jagah)</label><input type="number" id="fSlots" value="50" min="1"></div>
+      <div><label>Status</label><select id="fStatus"><option value="upcoming">Upcoming</option><option value="live">🔴 Live</option><option value="completed">Completed</option></select></div>
+      <div><label>Emoji</label><input id="fEmoji" value="🏆" maxlength="4"></div>
+      <div><label>Banner colour</label><input type="color" id="fColor" value="#e53935"></div>
+    </div>
+    <label>Description / Rules</label><textarea id="fDesc" rows="3" placeholder="Rules, room ID kab milega, reporting time..."></textarea>
+    <button onclick="saveTournament()">💾 Save karo — app me turant dikhega</button>
+    <button class="ghost" onclick="resetForm()">Cancel / Clear</button>
+  </div>
+
+  <div class="card">
+    <h2>📢 App Content edit karo</h2>
+    <label>Banner text (app ke upar dikhega)</label><input id="cBanner">
+    <label>Announcement (sab users ko dikhega)</label><textarea id="cAnnounce" rows="2"></textarea>
+    <button onclick="saveContent()">📢 Announcement live karo</button>
+  </div>
+
+  <div class="card"><h2>🏟️ Saare Tournaments</h2><div id="list"></div></div>
+
+  <div class="card">
+    <h2>👥 Participants</h2>
+    <label>Tournament chuno</label><select id="pFilter" onchange="renderParticipants()"></select>
+    <div id="plist"></div>
+  </div>
+  <button class="ghost" onclick="logout()">Logout</button>
+</div>
+</div>
+<div id="toast"></div>
+<script>
+let token=localStorage.getItem('itachiAdminToken')||'';
+let state={tournaments:[],participants:[],content:{}};
+const $=id=>document.getElementById(id);
+function toast(m,ok=true){const t=$('toast');t.textContent=m;t.style.background=ok?'#2e7d32':'#c62828';t.style.display='block';setTimeout(()=>t.style.display='none',3200)}
+async function api(path,method='GET',body){
+  const r=await fetch(path,{method,headers:{'Content-Type':'application/json','X-Admin-Token':token},body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||'Error '+r.status);
+  return d;
+}
+async function login(){
+  try{const d=await api('/api/admin/login','POST',{password:$('pw').value});token=d.token;localStorage.setItem('itachiAdminToken',token);show();toast('Welcome Boss 👑')}
+  catch(e){toast(e.message,false)}
+}
+function logout(){token='';localStorage.removeItem('itachiAdminToken');location.reload()}
+async function show(){$('loginCard').classList.add('hidden');$('panel').classList.remove('hidden');await refresh()}
+async function refresh(){
+  try{state=await api('/api/admin/state')}catch(e){if(token){logout()}return}
+  $('sTotal').textContent=state.tournaments.length;
+  $('sLive').textContent=state.tournaments.filter(t=>t.status==='live').length;
+  $('sUpcoming').textContent=state.tournaments.filter(t=>t.status==='upcoming').length;
+  $('sPlayers').textContent=state.participants.length;
+  if(document.activeElement!==$('cBanner'))$('cBanner').value=state.content.bannerText||'';
+  if(document.activeElement!==$('cAnnounce'))$('cAnnounce').value=state.content.announcement||'';
+  $('list').innerHTML=state.tournaments.map(t=>`
+    <div class="t" style="border-left:6px solid ${t.color}">
+      <div class="em">${t.emoji||'🏆'}</div>
+      <div class="grow"><b>${esc(t.title)}</b> <span class="badge ${t.status}">${t.status.toUpperCase()}</span><br>
+      <small>${esc(t.category)} • ${esc(t.game||'')} • ${new Date(t.dateTime).toLocaleString('en-IN')}<br>
+      ${esc(t.map||'')} • ${esc(t.mode||'')} • Prize: ${esc(t.prize||'-')} • Per-kill: ${esc(t.perKill||'-')} • Entry: ${esc(t.entryFee||'Free')} • Room: ${t.roomId?'✅ set hai':'⏳ abhi nahi'} • Joined: <b>${t.joined}/${t.slots}</b></small></div>
+      <button class="small ghost" onclick="editT('${t.id}')">✏️ Edit</button>
+      <button class="small" onclick="delT('${t.id}')">🗑️</button>
+    </div>`).join('')||'<p>Koi tournament nahi hai. Upar se banao Boss!</p>';
+  const cur=$('pFilter').value;
+  $('pFilter').innerHTML='<option value="">Sab tournaments</option>'+state.tournaments.map(t=>`<option value="${t.id}">${esc(t.title)}</option>`).join('');
+  $('pFilter').value=cur;renderParticipants();
+}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderParticipants(){
+  const tid=$('pFilter').value;
+  const ps=state.participants.filter(p=>!tid||p.tournamentId===tid);
+  $('plist').innerHTML=ps.length?'<table><tr><th>Naam</th><th>Phone/ID</th><th>Tournament</th><th></th></tr>'+
+    ps.map(p=>{const t=state.tournaments.find(x=>x.id===p.tournamentId);return `<tr><td>${esc(p.name)}</td><td>${esc(p.contact)}</td><td>${esc(t?t.title:'-')}</td><td><button class="small ghost" onclick="delP('${p.id}')">Remove</button></td></tr>`}).join('')+'</table>'
+    :'<p>Abhi koi participant nahi hai.</p>';
+}
+function formData(){return{title:$('fTitle').value,category:$('fCategory').value,game:$('fGame').value,map:$('fMap').value,mode:$('fMode').value,perKill:$('fPerKill').value,roomId:$('fRoomId').value,roomPassword:$('fRoomPassword').value,
+  dateTime:$('fDate').value?new Date($('fDate').value).toISOString():new Date().toISOString(),
+  prize:$('fPrize').value,entryFee:$('fFee').value,slots:parseInt($('fSlots').value)||50,
+  status:$('fStatus').value,emoji:$('fEmoji').value||'🏆',color:$('fColor').value,description:$('fDesc').value}}
+async function saveTournament(){
+  if(!$('fTitle').value.trim())return toast('Title zaroori hai Boss',false);
+  try{
+    if($('fId').value)await api('/api/admin/tournaments/'+$('fId').value,'PUT',formData());
+    else await api('/api/admin/tournaments','POST',formData());
+    toast('✅ Save ho gaya — app me turant live hai!');resetForm();refresh();
+  }catch(e){toast(e.message,false)}
+}
+function editT(id){const t=state.tournaments.find(x=>x.id===id);if(!t)return;
+  $('fId').value=t.id;$('fTitle').value=t.title;$('fCategory').value=t.category;$('fGame').value=t.game||'';
+  $('fDate').value=new Date(t.dateTime).toISOString().slice(0,16);$('fPrize').value=t.prize||'';$('fFee').value=t.entryFee||'';
+  $('fSlots').value=t.slots;$('fStatus').value=t.status;$('fEmoji').value=t.emoji||'🏆';$('fColor').value=t.color||'#e53935';
+  $('fMap').value=t.map||'';$('fMode').value=t.mode||'Solo';$('fPerKill').value=t.perKill||'';$('fRoomId').value=t.roomId||'';$('fRoomPassword').value=t.roomPassword||'';$('fDesc').value=t.description||'';$('formTitle').textContent='✏️ Tournament edit karo';window.scrollTo({top:0,behavior:'smooth'})}
+function resetForm(){$('fId').value='';['fTitle','fGame','fMap','fPerKill','fRoomId','fRoomPassword','fPrize','fFee','fDesc'].forEach(i=>$(i).value='');$('formTitle').textContent='🏆 Naya Tournament banao'}
+async function delT(id){if(!confirm('Ye tournament delete kar dein Boss?'))return;await api('/api/admin/tournaments/'+id,'DELETE');toast('Delete ho gaya');refresh()}
+async function delP(id){await api('/api/admin/participants/'+id,'DELETE');refresh()}
+async function saveContent(){try{await api('/api/admin/content','PUT',{bannerText:$('cBanner').value,announcement:$('cAnnounce').value});toast('📢 Announcement app me live hai!')}catch(e){toast(e.message,false)}}
+// Live sync: server se update aate hi panel refresh
+const es=new EventSource('/api/stream');
+es.addEventListener('update',()=>{if(token)refresh()});
+es.onerror=()=>{$('conn').textContent='● Reconnecting…'};
+es.onopen=()=>{$('conn').textContent='● Live sync on'};
+if(token)show();
+</script></body></html>
